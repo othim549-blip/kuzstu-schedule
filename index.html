@@ -1,1 +1,539 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101722">
+<title>KUZSTU SCHEDULE</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px 16px 40px;
+  background:#101722;
+  color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:8px 0 25px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.group{color:#70aaff;font-weight:800}
+.subtitle{color:#8493a8;font-size:12px;margin-top:5px}
+h1{font-size:27px;margin:0 0 5px}
+.date{color:#70aaff;font-size:14px;margin-bottom:20px}
+.card{
+  background:#202b3b;
+  border:1px solid #2c394c;
+  border-radius:19px;
+  padding:18px;
+  margin-bottom:16px;
+}
+.label{
+  color:#9ba9bc;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.timer{
+  font-size:42px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin:12px 0 5px;
+  color:#62d69b;
+  font-variant-numeric:tabular-nums;
+}
+.timer.blue{color:#70aaff}
+.timer.orange{color:#ffb86b}
+.timer-detail{font-size:13px;color:#c5d0df}
+.progress{
+  height:6px;
+  background:#354257;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:15px;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:#62d69b;
+  border-radius:10px;
+}
+.week{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+  margin:15px 0;
+}
+.day-button{
+  border:0;
+  border-radius:12px;
+  padding:12px 2px;
+  background:#202b3b;
+  color:#aab8ca;
+  font-size:11px;
+  font-weight:700;
+}
+.day-button.active{
+  background:#70aaff;
+  color:#101722;
+}
+.day-button.today{
+  outline:1px solid #62d69b;
+}
+.lesson{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#202b3b;
+  border:1px solid #2c394c;
+  padding:13px;
+  border-radius:14px;
+  margin-bottom:9px;
+}
+.lesson.current{
+  border:1px solid #62d69b;
+  background:#1e3440;
+}
+.number{
+  color:#70aaff;
+  font-size:17px;
+  font-weight:900;
+  min-width:22px;
+}
+.lesson.current .number{color:#62d69b}
+.lesson-info{flex:1;min-width:0}
+.lesson-name{
+  font-size:13px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.lesson-time{
+  color:#9ba9bc;
+  font-size:11px;
+  margin-top:5px;
+}
+.lesson-status{
+  font-size:9px;
+  color:#62d69b;
+  font-weight:800;
+  margin-top:4px;
+}
+.empty{
+  text-align:center;
+  padding:30px 10px;
+  color:#9ba9bc;
+}
+button{cursor:pointer}
+.actions{
+  display:flex;
+  gap:9px;
+  margin-top:15px;
+}
+.action{
+  flex:1;
+  padding:14px 8px;
+  border:0;
+  border-radius:12px;
+  background:#354257;
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+}
+.action.primary{
+  background:#70aaff;
+  color:#101722;
+}
+.footer{
+  text-align:center;
+  color:#66758a;
+  font-size:11px;
+  margin-top:25px;
+}
+.edit-row{
+  display:flex;
+  gap:7px;
+  margin:10px 0;
+}
+.edit-row input{
+  width:100%;
+  min-width:0;
+  padding:11px;
+  border-radius:9px;
+  border:1px solid #40516a;
+  background:#101722;
+  color:white;
+  font-size:13px;
+}
+.hidden{display:none}
+@media(min-width:650px){
+  body{max-width:600px;margin:auto;padding-top:35px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">KUZSTU</div>
+    <div class="subtitle">ТВОЁ РАСПИСАНИЕ</div>
+  </div>
+  <div class="group">ИБт-261</div>
+</header>
+
+<h1 id="dayTitle">Моё расписание</h1>
+<div class="date" id="dateTitle"></div>
+
+<div class="card">
+  <div class="label" id="timerLabel">ЗАГРУЗКА</div>
+  <div class="timer" id="timer">--:--:--</div>
+  <div class="timer-detail" id="timerDetail">Подготавливаем расписание...</div>
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+</div>
+
+<div class="label">ВЫБЕРИ ДЕНЬ</div>
+<div class="week" id="week"></div>
+
+<div class="card">
+  <div class="label">РАСПИСАНИЕ ЗАНЯТИЙ</div>
+  <div id="lessons" style="margin-top:14px"></div>
+  <div class="actions">
+    <button class="action" onclick="changeDay(-1)">‹ Назад</button>
+    <button class="action primary" onclick="goToday()">Сегодня</button>
+    <button class="action" onclick="changeDay(1)">Вперёд ›</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="label">МОЁ РАСПИСАНИЕ</div>
+  <p style="font-size:13px;color:#aab8ca;line-height:1.6">
+    Можно менять названия занятий прямо здесь. Изменения сохраняются на этом устройстве.
+  </p>
+  <button class="action primary" style="width:100%" onclick="toggleEdit()">
+    ✏️ Редактировать расписание
+  </button>
+  <div id="editor" class="hidden">
+    <div id="editFields"></div>
+    <div class="actions">
+      <button class="action primary" onclick="saveEdit()">Сохранить</button>
+      <button class="action" onclick="toggleEdit()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">KUZSTU SCHEDULE · VERSION 1.0</div>
+
+<script>
+const TIMES=[
+ ["09:00","10:35"],
+ ["10:50","12:25"],
+ ["13:20","14:55"],
+ ["15:10","16:45"],
+ ["17:00","18:35"],
+ ["18:45","20:20"],
+ ["20:25","22:00"]
+];
+
+const WEEK=[
+ {id:"2026-12-14",name:"ПН",lessons:[
+  "Нет занятия",
+  "Информатика · 1 подгруппа · 5512",
+  "Классный час · 1434",
+  "Физкультура · спортзал"
+ ]},
+ {id:"2026-12-15",name:"ВТ",lessons:[
+  "Русский язык",
+  "Биология",
+  "ОБЗР",
+  "Литература"
+ ]},
+ {id:"2026-12-16",name:"СР",lessons:[
+  "Нет занятия",
+  "Нет занятия",
+  "Обществознание",
+  "Математика",
+  "Физика"
+ ]},
+ {id:"2026-12-17",name:"ЧТ",lessons:[
+  "Математика",
+  "Химия",
+  "История",
+  "Информатика · 2 подгруппа"
+ ]},
+ {id:"2026-12-18",name:"ПТ",lessons:[
+  "Математика",
+  "География",
+  "История",
+  "Иностранный язык",
+  "Физика"
+ ]},
+ {id:"2026-12-19",name:"СБ",lessons:[]},
+ {id:"2026-12-20",name:"ВС",lessons:[]}
+];
+
+let schedule;
+try{
+  const saved=localStorage.getItem("kuzstu_schedule");
+  schedule=saved?JSON.parse(saved):structuredClone(WEEK);
+}catch(e){
+  schedule=structuredClone(WEEK);
+}
+
+let selected=0;
+
+function localDate(id){
+  const [y,m,d]=id.split("-").map(Number);
+  return new Date(y,m-1,d);
+}
+
+function todayId(){
+  const d=new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function formatDate(id){
+  return localDate(id).toLocaleDateString("ru-RU",{
+    weekday:"long",day:"numeric",month:"long"
+  });
+}
+
+function getNowMinutes(){
+  const d=new Date();
+  return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+}
+
+function minutes(time){
+  const [h,m]=time.split(":").map(Number);
+  return h*60+m;
+}
+
+function getState(day){
+  if(day.id!==todayId()){
+    return {type:"other"};
+  }
+
+  const now=getNowMinutes();
+
+  for(let i=0;i<day.lessons.length;i++){
+    const name=day.lessons[i];
+    if(!name||name==="Нет занятия")continue;
+
+    const [start,end]=TIMES[i];
+    if(now>=minutes(start)&&now<minutes(end)){
+      return {
+        type:"current",index:i,
+        remaining:(minutes(end)-now)*60,
+        progress:(now-minutes(start))/(minutes(end)-minutes(start))
+      };
+    }
+  }
+
+  for(let i=0;i<day.lessons.length;i++){
+    const name=day.lessons[i];
+    if(!name||name==="Нет занятия")continue;
+
+    const [start]=TIMES[i];
+    if(minutes(start)>now){
+      return {
+        type:"next",index:i,
+        remaining:(minutes(start)-now)*60,
+        progress:0
+      };
+    }
+  }
+
+  return {type:"finished"};
+}
+
+function timerText(seconds){
+  seconds=Math.max(0,Math.ceil(seconds));
+  const h=Math.floor(seconds/3600);
+  const m=Math.floor(seconds%3600/60);
+  const s=seconds%60;
+  return [h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
+}
+
+function renderWeek(){
+  const box=document.getElementById("week");
+  box.innerHTML="";
+
+  schedule.forEach((day,i)=>{
+    const b=document.createElement("button");
+    b.className="day-button"+
+      (i===selected?" active":"")+
+      (day.id===todayId()?" today":"");
+    b.textContent=day.name;
+    b.onclick=()=>selectDay(i);
+    box.appendChild(b);
+  });
+}
+
+function renderLessons(){
+  const day=schedule[selected];
+  const box=document.getElementById("lessons");
+  box.innerHTML="";
+
+  if(!day.lessons.length){
+    box.innerHTML='<div class="empty">🎉<br><br>На этот день занятий нет</div>';
+    return;
+  }
+
+  const state=getState(day);
+
+  day.lessons.forEach((name,i)=>{
+    if(!name||name==="Нет занятия")return;
+
+    const div=document.createElement("div");
+    const active=state.type==="current"&&state.index===i;
+    div.className="lesson"+(active?" current":"");
+
+    div.innerHTML=`
+      <div class="number">${i+1}</div>
+      <div class="lesson-info">
+        <div class="lesson-name"></div>
+        <div class="lesson-time">${TIMES[i][0]} – ${TIMES[i][1]}</div>
+        ${active?'<div class="lesson-status">● СЕЙЧАС ИДЁТ</div>':""}
+      </div>
+    `;
+    div.querySelector(".lesson-name").textContent=name;
+    box.appendChild(div);
+  });
+
+  if(!box.children.length){
+    box.innerHTML='<div class="empty">На этот день занятий нет</div>';
+  }
+}
+
+function updateTimer(){
+  const day=schedule[selected];
+  const state=getState(day);
+
+  const label=document.getElementById("timerLabel");
+  const clock=document.getElementById("timer");
+  const detail=document.getElementById("timerDetail");
+  const progress=document.getElementById("progress");
+
+  clock.className="timer";
+
+  if(state.type==="other"){
+    label.textContent="ВЫБРАН ДРУГОЙ ДЕНЬ";
+    clock.textContent="--:--:--";
+    detail.textContent="Перейди на сегодняшний день для таймера";
+    progress.style.width="0%";
+    return;
+  }
+
+  if(state.type==="finished"){
+    label.textContent="ЗАНЯТИЯ ЗАКОНЧИЛИСЬ";
+    clock.textContent="ГОТОВО";
+    detail.textContent="На сегодня всё. Можно отдыхать!";
+    progress.style.width="100%";
+    return;
+  }
+
+  const lesson=day.lessons[state.index];
+
+  if(state.type==="current"){
+    label.textContent="ДО КОНЦА ПАРЫ";
+    detail.textContent=(state.index+1)+" пара · "+lesson;
+    clock.style.color="#62d69b";
+  }else{
+    label.textContent="ДО НАЧАЛА СЛЕДУЮЩЕЙ ПАРЫ";
+    detail.textContent=(state.index+1)+" пара · "+lesson;
+    clock.style.color="#70aaff";
+  }
+
+  clock.textContent=timerText(state.remaining);
+  progress.style.width=Math.max(0,Math.min(100,state.progress*100))+"%";
+
+  if(state.type==="current"){
+    progress.style.background="#62d69b";
+  }else{
+    progress.style.background="#70aaff";
+  }
+}
+
+function selectDay(i){
+  selected=Math.max(0,Math.min(schedule.length-1,i));
+  render();
+}
+
+function changeDay(n){
+  selectDay(selected+n);
+}
+
+function goToday(){
+  const i=schedule.findIndex(d=>d.id===todayId());
+  if(i>=0)selectDay(i);
+  else{
+    const next=schedule.findIndex(d=>d.id>todayId());
+    selectDay(next>=0?next:0);
+  }
+}
+
+function render(){
+  const day=schedule[selected];
+  document.getElementById("dayTitle").textContent="Моё расписание";
+  document.getElementById("dateTitle").textContent=formatDate(day.id);
+  renderWeek();
+  renderLessons();
+  updateTimer();
+}
+
+function toggleEdit(){
+  const editor=document.getElementById("editor");
+  editor.classList.toggle("hidden");
+
+  if(!editor.classList.contains("hidden")){
+    const box=document.getElementById("editFields");
+    box.innerHTML="";
+
+    schedule[selected].lessons.forEach((name,i)=>{
+      const row=document.createElement("div");
+      row.className="edit-row";
+
+      const input=document.createElement("input");
+      input.id="edit"+i;
+      input.value=name;
+      input.placeholder=(i+1)+" пара";
+
+      row.appendChild(input);
+      box.appendChild(row);
+    });
+  }
+}
+
+function saveEdit(){
+  const day=schedule[selected];
+
+  day.lessons.forEach((name,i)=>{
+    const input=document.getElementById("edit"+i);
+    day.lessons[i]=input.value.trim();
+  });
+
+  localStorage.setItem("kuzstu_schedule",JSON.stringify(schedule));
+  document.getElementById("editor").classList.add("hidden");
+  render();
+}
+
+render();
+setInterval(()=>{
+  updateTimer();
+  if(schedule[selected].id===todayId())renderLessons();
+},1000);
+
+</script>
+</body>
+</html>
